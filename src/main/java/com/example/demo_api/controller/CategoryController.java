@@ -1,7 +1,12 @@
 package com.example.demo_api.controller;
 
+import java.util.Arrays;
+
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.Errors;
@@ -17,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo_api.dto.CategoryDTO;
 import com.example.demo_api.dto.ResponData;
+import com.example.demo_api.dto.SearchData;
 import com.example.demo_api.model.Category;
 import com.example.demo_api.service.CategoryService;
 
@@ -83,4 +89,26 @@ public class CategoryController {
     }
 
     /*===================="Pembatas dari CRUD"====================*/
+
+    @PostMapping("/search/{size}/{page}")
+    public Iterable<Category> fingByNama(@RequestBody SearchData searchData, @PathVariable("size") int size, @PathVariable("page") int page){
+        Pageable pageable = PageRequest.of(page, size);
+        return categoryService.findByName(searchData.getSearchKey(), pageable);
+    }
+
+    @PostMapping("search/{size}/{page}/{sort}")
+    public Iterable<Category> fingByNama(@RequestBody SearchData searchData, @PathVariable("size") int size, @PathVariable("page") int page, @PathVariable("sort") String sort){
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id"));
+
+        if(sort.equalsIgnoreCase("desc")){
+            pageable = PageRequest.of(page, size, Sort.by("id").descending());
+        }
+
+        return categoryService.findByName(searchData.getSearchKey(), pageable);
+    }
+
+    @PostMapping("/all")
+    public Iterable<Category> saveAll(@RequestBody Category[] categories){
+        return categoryService.saveAll(Arrays.asList(categories));
+    }
 }
